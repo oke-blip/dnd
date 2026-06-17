@@ -55,6 +55,8 @@ const DEFAULT_GAMEPLAY: GameplaySettings = {
   showTooltips: true,
 };
 
+export { DEFAULT_AUDIO, DEFAULT_VIDEO, DEFAULT_GAMEPLAY };
+
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({

@@ -20,10 +20,11 @@ const TIPS = [
 export default function MenuRoot() {
   const [phase, setPhase] = React.useState<Phase>("boot");
   const [progress, setProgress] = React.useState(0);
-  const tip = React.useMemo(
-    () => TIPS[Math.floor(Math.random() * TIPS.length)],
-    [],
-  );
+  const [tip, setTip] = React.useState<string>(TIPS[0]);
+
+  React.useEffect(() => {
+    setTip(TIPS[Math.floor(Math.random() * TIPS.length)]);
+  }, []);
 
   React.useEffect(() => {
     setPhase("loading");

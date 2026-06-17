@@ -227,6 +227,20 @@ function pick<T>(arr: readonly T[], seed: number): T {
   return arr[seed % arr.length];
 }
 
+function hashSuggestionSeed(ctx: {
+  raceId?: string | null;
+  classId?: string | null;
+  backgroundId?: string | null;
+  name?: string;
+}): number {
+  const s = `${ctx.raceId ?? ""}|${ctx.classId ?? ""}|${ctx.backgroundId ?? ""}|${ctx.name ?? ""}`;
+  let h = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
 /**
  * Build a coherent portrait prompt from the player's current draft.
  * Any unselected slot is omitted (no "blank" race/class is invented).
@@ -235,7 +249,7 @@ export function suggestPortraitPrompt(ctx: SuggestionContext): string {
   const race = ctx.raceId ? getRace(ctx.raceId) : undefined;
   const cls = ctx.classId ? getClass(ctx.classId) : undefined;
   const background = ctx.backgroundId ? getBackground(ctx.backgroundId) : undefined;
-  const seed = Math.floor(Math.random() * 1_000_000);
+  const seed = hashSuggestionSeed(ctx);
 
   const raceVisual = race
     ? (RACE_VISUAL[race.id] ?? {

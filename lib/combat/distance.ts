@@ -90,9 +90,8 @@ export function closestDistanceFt(a: Sized, b: Sized): number {
 
 /**
  * Validate that a movement destination is within a combatant's speed
- * budget. This is the *budget* check only — pathfinding (avoiding walls
- * and other combatants) is a separate concern handled by the renderer
- * via `cellsWithinFt({ blocked })`.
+ * budget. Pathfinding around blocked cells is handled by
+ * `reachableCellsWithinFt()` in `./pathfinding`.
  */
 export function canMoveToTarget(
   combatant: Combatant,

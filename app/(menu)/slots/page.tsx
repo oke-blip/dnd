@@ -8,6 +8,7 @@ import { Trash2, Sparkles, PlayCircle, Flame } from "lucide-react";
 import { PageHeader } from "@/components/menu/page-header";
 import { AmbienceLayer } from "@/components/menu/ambience-layer";
 import { SoundButton } from "@/components/sound-button";
+import { GameConfirmModal } from "@/components/ui/game-confirm-modal";
 import { CharacterSummary } from "@/components/character/character-summary";
 import {
   Screen,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/screen";
 import { useSlotsStore } from "@/lib/state/slots";
 import { useWizardStore } from "@/lib/state/wizard";
+import { usePersistHydrated } from "@/lib/hooks/use-persist-hydrated";
 import { cn } from "@/lib/utils";
 
 const SLOT_IDS = [1, 2, 3] as const;
@@ -23,7 +25,6 @@ const FORGE_HIGHLIGHT_MS = 4500;
 
 export default function SlotsPage() {
   const {
-    slots,
     loading,
     error,
     syncFromCloud,
@@ -34,6 +35,12 @@ export default function SlotsPage() {
   const resetWizard = useWizardStore((s) => s.reset);
   const router = useRouter();
   const [freshSlot, setFreshSlot] = React.useState<1 | 2 | 3 | null>(null);
+  const [deleteConfirmSlot, setDeleteConfirmSlot] = React.useState<1 | 2 | 3 | null>(
+    null,
+  );
+  const slotsHydrated = usePersistHydrated(useSlotsStore);
+  const slots = useSlotsStore((s) => s.slots);
+  const displaySlots = slotsHydrated ? slots : ({} as typeof slots);
 
   // `slots` is hydrated synchronously from localStorage by Zustand persist,
   // so it's already populated on the very first render after the wizard
@@ -85,7 +92,7 @@ export default function SlotsPage() {
           )}
           <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-4">
             {SLOT_IDS.map((slot, i) => {
-              const char = slots[slot];
+              const char = displaySlots[slot];
               const isFresh = freshSlot === slot;
               const hasProgress = !!char?.campaignProgress;
               return (
@@ -176,15 +183,7 @@ export default function SlotsPage() {
                           size="icon"
                           title="Delete slot"
                           clickSfx="uiBack"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                `Erase ${char.name || "this misfit"} from slot ${slot}? This cannot be undone.`,
-                              )
-                            ) {
-                              deleteSlot(slot);
-                            }
-                          }}
+                          onClick={() => setDeleteConfirmSlot(slot)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </SoundButton>
@@ -199,6 +198,27 @@ export default function SlotsPage() {
           </div>
         </div>
       </ScreenBody>
+
+      <GameConfirmModal
+        open={deleteConfirmSlot !== null}
+        title="Erase This Misfit?"
+        description={
+          deleteConfirmSlot
+            ? `Permanently remove ${
+                displaySlots[deleteConfirmSlot]?.name || "this character"
+              } from save slot ${deleteConfirmSlot}?`
+            : undefined
+        }
+        detail="This cannot be undone."
+        tone="danger"
+        confirmLabel="Erase"
+        cancelLabel="Keep"
+        onConfirm={() => {
+          if (deleteConfirmSlot) deleteSlot(deleteConfirmSlot);
+          setDeleteConfirmSlot(null);
+        }}
+        onCancel={() => setDeleteConfirmSlot(null)}
+      />
     </Screen>
   );
 }

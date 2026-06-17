@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { AmbienceLayer } from "@/components/menu/ambience-layer";
+import { PersistHydrationGate } from "@/components/ui/persist-hydration-gate";
 import { useWizardStore } from "@/lib/state/wizard";
 
 export default function CreateLayout({
@@ -33,7 +34,12 @@ export default function CreateLayout({
   return (
     <>
       <AmbienceLayer track="tavern" />
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{children}</div>
+      <PersistHydrationGate
+        store={useWizardStore}
+        fallback={<div className="flex-1 min-h-0 flex flex-col overflow-hidden" />}
+      >
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{children}</div>
+      </PersistHydrationGate>
     </>
   );
 }

@@ -20,9 +20,9 @@
  *
  *   // On hover, highlight reachable cells for the active combatant:
  *   const active = ...find by id...;
- *   const reachable = cellsWithinFt(active.position, active.stats.movement_speed, {
+ *   const reachable = reachableCellsWithinFt(active.position, active.stats.movement_speed, {
  *     bounds: { columns: enc.environment.grid_settings.columns, rows: enc.environment.grid_settings.rows },
- *     blocked: occ.blocked,
+ *     passability: { terrainBlocked: occ.blocked, unitBlocked: enemyCells },
  *     excludeOrigin: true,
  *   });
  *
@@ -33,3 +33,9 @@
 export * from "./types";
 export * from "./distance";
 export * from "./encounter";
+export * from "./los";
+export * from "./targeting";
+export * from "./pathfinding";
+export * from "./tactical-types";
+export * from "./action-economy";
+export * from "./class-skills";

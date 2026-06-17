@@ -12,7 +12,8 @@ import {
   ScreenBody,
   ScreenFooter,
 } from "@/components/ui/screen";
-import { useSettingsStore, type TextSpeed } from "@/lib/state/settings";
+import { useSettingsStore, type TextSpeed, DEFAULT_AUDIO, DEFAULT_VIDEO, DEFAULT_GAMEPLAY } from "@/lib/state/settings";
+import { usePersistHydrated } from "@/lib/hooks/use-persist-hydrated";
 
 export default function SettingsPage() {
   return (
@@ -96,7 +97,9 @@ function Row({
 }
 
 function AudioPanel() {
-  const { audio, setAudio } = useSettingsStore();
+  const settingsHydrated = usePersistHydrated(useSettingsStore);
+  const { audio: storedAudio, setAudio } = useSettingsStore();
+  const audio = settingsHydrated ? storedAudio : DEFAULT_AUDIO;
   return (
     <div>
       <Row label="Master Volume" hint="Overall loudness of the world.">
@@ -128,7 +131,9 @@ function AudioPanel() {
 }
 
 function VideoPanel() {
-  const { video, setVideo } = useSettingsStore();
+  const settingsHydrated = usePersistHydrated(useSettingsStore);
+  const { video: storedVideo, setVideo } = useSettingsStore();
+  const video = settingsHydrated ? storedVideo : DEFAULT_VIDEO;
   return (
     <div>
       <Row label="Resolution Scale" hint="Lower if your machine struggles.">
@@ -164,7 +169,9 @@ const TEXT_SPEED_OPTIONS: { value: TextSpeed; label: string }[] = [
 ];
 
 function GameplayPanel() {
-  const { gameplay, setGameplay } = useSettingsStore();
+  const settingsHydrated = usePersistHydrated(useSettingsStore);
+  const { gameplay: storedGameplay, setGameplay } = useSettingsStore();
+  const gameplay = settingsHydrated ? storedGameplay : DEFAULT_GAMEPLAY;
   return (
     <div>
       <Row

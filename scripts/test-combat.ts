@@ -18,6 +18,10 @@ import {
   cellKey,
 } from "../lib/combat/distance";
 import {
+  movementCostFt,
+  reachableCellsWithinFt,
+} from "../lib/combat/pathfinding";
+import {
   buildOccupancyMap,
   rollInitiativeOrder,
   validateEncounter,
@@ -156,6 +160,52 @@ const blockedCells = cellsWithinFt(
 assert(
   blockedCells.length === 2,
   "5 ft radius from corner with one blocked neighbor = 2 cells",
+);
+
+// -- 5b. Pathfinding around unit blocks --------------------------------------
+console.log("\n== reachableCellsWithinFt (pathfinding) ==");
+const enemyCell = new Set<string>([cellKey({ x: 6, y: 5 })]);
+const playerStart = { x: 10, y: 5 };
+const passability = {
+  terrainBlocked: new Set<string>(),
+  unitBlocked: enemyCell,
+};
+const reachable = reachableCellsWithinFt(playerStart, 30, {
+  bounds: { columns: 18, rows: 12 },
+  passability,
+  excludeOrigin: true,
+});
+assert(
+  !reachable.some((c) => c.x === 6 && c.y === 5),
+  "enemy-occupied cell is not reachable",
+);
+assert(
+  movementCostFt(playerStart, { x: 6, y: 5 }, 30, {
+    bounds: { columns: 18, rows: 12 },
+    passability,
+  }) === null,
+  "cannot path onto enemy cell",
+);
+assert(
+  movementCostFt(playerStart, { x: 7, y: 5 }, 30, {
+    bounds: { columns: 18, rows: 12 },
+    passability,
+  }) === 15,
+  "adjacent tile east of enemy costs 15 ft (3 steps)",
+);
+assert(
+  movementCostFt(playerStart, { x: 5, y: 5 }, 30, {
+    bounds: { columns: 18, rows: 12 },
+    passability,
+  }) === 25,
+  "tile west of enemy routes around ghoul in 5 steps (25 ft), not through its cell",
+);
+assert(
+  movementCostFt(playerStart, { x: 5, y: 5 }, 20, {
+    bounds: { columns: 18, rows: 12 },
+    passability,
+  }) === null,
+  "20 ft budget cannot reach tile behind enemy when routing around",
 );
 
 // -- 6. Encounter loader + occupancy map ------------------------------------

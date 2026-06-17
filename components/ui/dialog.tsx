@@ -36,14 +36,14 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 grid w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 gap-4 p-8",
-        "ornate-panel",
+        "fixed left-1/2 top-1/2 z-50 grid w-full max-w-2xl gap-4 p-8",
+        "ornate-panel game-modal-enter",
         className,
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 text-[var(--color-parchment-dim)] hover:text-[var(--color-gold-bright)] transition-colors cursor-pointer">
+      <DialogPrimitive.Close className="absolute right-4 top-4 text-[var(--color-parchment-dim)] hover:text-[var(--color-gold-bright)] transition-colors transition-game cursor-pointer">
         <X className="h-5 w-5" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
