@@ -1,0 +1,317 @@
+@import "tailwindcss";
+
+@theme {
+  /* === Midnight Misfits palette === */
+  --color-ink: #0b0a0f;
+  --color-ink-2: #14121b;
+  --color-ink-3: #1d1a26;
+  --color-parchment: #e8dec2;
+  --color-parchment-2: #c9bf9e;
+  --color-parchment-dim: #8a8270;
+  --color-blood: #7a1c1c;
+  --color-blood-bright: #b02a2a;
+  --color-gold: #c9a24e;
+  --color-gold-bright: #e6c272;
+  --color-midnight: #1b2240;
+  --color-midnight-2: #2a335a;
+  --color-emerald: #4a7a4f;
+  --color-bone: #d8cfb6;
+
+  /* === Fonts === */
+  --font-display: "Cinzel", "Cormorant Garamond", "Trajan Pro", serif;
+  --font-body: "Crimson Pro", "Crimson Text", "Georgia", serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+
+  /* === Radii === */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background: var(--color-ink);
+    color: var(--color-parchment);
+    font-family: var(--font-body);
+    font-feature-settings: "liga", "kern", "calt";
+    /* Lock the entire game to a single fixed viewport on Desktop + Tablet.
+       Internal panels manage their own overflow. */
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background:
+      radial-gradient(ellipse at top, rgba(27, 34, 64, 0.35), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(122, 28, 28, 0.18), transparent 60%),
+      var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+    color: var(--color-parchment);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.1;
+    text-shadow:
+      0 1px 0 #000,
+      0 0 24px rgba(201, 162, 78, 0.25);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  /* Subtle film-grain on the global vignette */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.9);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .mask-fade-vertical {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 14%,
+      black 86%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 14%,
+      black 86%,
+      transparent 100%
+    );
+  }
+
+  .game-scroll {
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .game-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .game-scroll::-webkit-scrollbar-track {
+    background: rgba(201, 162, 78, 0.06);
+  }
+
+  .game-scroll::-webkit-scrollbar-thumb {
+    background: rgba(201, 162, 78, 0.32);
+    border-radius: 2px;
+  }
+
+  .game-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(201, 162, 78, 0.5);
+  }
+}
+
+@layer components {
+  /* Ornate parchment frame used across cards, dialogs, and panels. */
+  .parchment-frame {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(20, 18, 27, 0.92), rgba(11, 10, 15, 0.95));
+    border: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--color-gold) 18%, transparent),
+      inset 0 0 24px rgba(0, 0, 0, 0.6),
+      0 8px 32px rgba(0, 0, 0, 0.55);
+    border-radius: var(--radius-md);
+  }
+
+  .parchment-frame::before,
+  .parchment-frame::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    border: 1px solid var(--color-gold);
+    opacity: 0.7;
+  }
+
+  .parchment-frame::before {
+    top: -1px;
+    left: -1px;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .parchment-frame::after {
+    bottom: -1px;
+    right: -1px;
+    border-left: none;
+    border-top: none;
+  }
+
+  /* Larger panel with a quill flourish in each corner. */
+  .ornate-panel {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(20, 18, 27, 0.92), rgba(11, 10, 15, 0.96));
+    border: 1px solid color-mix(in oklab, var(--color-gold) 28%, transparent);
+    border-radius: var(--radius-md);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--color-gold) 12%, transparent),
+      inset 0 0 40px rgba(0, 0, 0, 0.7),
+      0 12px 48px rgba(0, 0, 0, 0.6);
+  }
+
+  /* "Retro blocky but polished" — used for save slots. */
+  .blocky-frame {
+    position: relative;
+    border: 2px solid var(--color-gold);
+    background:
+      linear-gradient(180deg, rgba(27, 34, 64, 0.5), rgba(11, 10, 15, 0.95));
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 3px var(--color-ink),
+      inset 0 0 0 4px color-mix(in oklab, var(--color-gold) 60%, transparent),
+      0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .blocky-frame--empty {
+    background:
+      repeating-linear-gradient(
+        45deg,
+        rgba(201, 162, 78, 0.04) 0 12px,
+        transparent 12px 24px
+      ),
+      linear-gradient(180deg, rgba(11, 10, 15, 0.95), rgba(11, 10, 15, 1));
+  }
+
+  .text-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.08em;
+  }
+
+  .text-mono {
+    font-family: var(--font-mono);
+  }
+
+  .text-blood {
+    color: var(--color-blood-bright);
+  }
+
+  .text-gold {
+    color: var(--color-gold);
+  }
+
+  .divider-ornate {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-gold) 60%, transparent),
+      transparent
+    );
+  }
+
+  .divider-ornate::after {
+    content: "❖";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--color-gold);
+    background: var(--color-ink);
+    padding: 0 0.5rem;
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+
+  .candle-glow {
+    filter: drop-shadow(0 0 12px rgba(201, 162, 78, 0.35));
+  }
+
+  /* Slow Ken Burns pan for backdrops */
+  @keyframes ken-burns {
+    0% {
+      transform: scale(1.05) translate(0, 0);
+    }
+    50% {
+      transform: scale(1.12) translate(-1%, 1%);
+    }
+    100% {
+      transform: scale(1.05) translate(0, 0);
+    }
+  }
+
+  .ken-burns {
+    animation: ken-burns 32s ease-in-out infinite;
+  }
+
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    47% {
+      opacity: 0.94;
+    }
+    49% {
+      opacity: 0.7;
+    }
+    51% {
+      opacity: 0.97;
+    }
+  }
+
+  .candle-flicker {
+    animation: flicker 4s ease-in-out infinite;
+  }
+}
