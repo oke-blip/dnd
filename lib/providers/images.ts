@@ -62,12 +62,36 @@ export const StubImageProvider: ImageProvider = {
   },
 };
 
+export const PollinationsImageProvider: ImageProvider = {
+  name: "pollinations",
+  async generatePortraits({ prompt, seed, count = 4 }) {
+    // Pollinations generates an image directly from a URL.
+    // To get variations (count=4), we append a random seed or number to the prompt/URL.
+    // The prompt already includes STYLE_LOCK_SUFFIX if wrapped by caller.
+    const baseSeed = seed ? hashString(seed) : Math.floor(Math.random() * 1000000);
+    
+    const results: PortraitResult[] = [];
+    for (let i = 0; i < count; i++) {
+      // Add a variant seed to ensure different images for each portrait
+      const variantSeed = baseSeed + i;
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?seed=${variantSeed}&width=512&height=512&nologo=true`;
+      results.push({ id: `pollinations-${variantSeed}`, url });
+    }
+    
+    // Simulate a slight delay so the UI shows the loading animation gracefully
+    await new Promise((r) => setTimeout(r, 1200));
+    return results;
+  },
+};
+
 /**
  * Selects the active provider based on env. Phase 1 always returns the stub.
  */
 export function getImageProvider(): ImageProvider {
-  const which = process.env.IMAGE_PROVIDER ?? "stub";
+  const which = process.env.IMAGE_PROVIDER ?? process.env.NEXT_PUBLIC_IMAGE_PROVIDER ?? "stub";
   switch (which) {
+    case "pollinations":
+      return PollinationsImageProvider;
     case "stub":
     default:
       return StubImageProvider;

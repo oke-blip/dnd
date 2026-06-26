@@ -38,6 +38,12 @@ export function StepPortrait({ slot }: { slot: number }) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  const [loadedCount, setLoadedCount] = React.useState(0);
+
+  // Reset loaded count when variants change
+  React.useEffect(() => {
+    setLoadedCount(0);
+  }, [variants]);
 
   const characterReady =
     !!draft.raceId &&
@@ -256,17 +262,24 @@ export function StepPortrait({ slot }: { slot: number }) {
                       loading={loading}
                     />
                   ))
-                : variants.map((v, i) => (
-                    <PortraitVariant
-                      key={`${v.id}-${i}`}
-                      variant={v}
-                      selected={draft.portraitUrl === v.url}
-                      onSelect={() => {
-                        setPortraitUrl(v.url);
-                        playSfx("uiSelect");
-                      }}
-                    />
-                  ))}
+                : variants.map((v, i) => {
+                    const isRendered = i <= loadedCount;
+                    return isRendered ? (
+                      <PortraitVariant
+                        key={`${v.id}-${i}`}
+                        variant={v}
+                        selected={draft.portraitUrl === v.url}
+                        onSelect={() => {
+                          setPortraitUrl(v.url);
+                          playSfx("uiSelect");
+                        }}
+                        onLoad={() => setLoadedCount(c => Math.max(c, i + 1))}
+                        onError={() => setLoadedCount(c => Math.max(c, i + 1))}
+                      />
+                    ) : (
+                      <PortraitSkeleton key={`pending-${i}`} loading={true} />
+                    );
+                  })}
             </AnimatePresence>
           </div>
 
@@ -355,10 +368,14 @@ function PortraitVariant({
   variant,
   selected,
   onSelect,
+  onLoad,
+  onError,
 }: {
   variant: PortraitResult;
   selected: boolean;
   onSelect: () => void;
+  onLoad?: () => void;
+  onError?: () => void;
 }) {
   return (
     <motion.button
@@ -377,12 +394,16 @@ function PortraitVariant({
           : "border-[var(--color-gold)]/30 hover:border-[var(--color-gold)]/80",
       )}
     >
-      <Image
+      <img
         src={variant.url}
         alt="Portrait variant"
-        fill
-        sizes="(min-width: 1024px) 320px, 50vw"
-        className="object-cover"
+        className="absolute inset-0 w-full h-full object-cover"
+        onLoad={onLoad}
+        onError={(e) => {
+          // If Pollinations rate limits, fallback to a placeholder or retry
+          e.currentTarget.src = `https://api.dicebear.com/7.x/bottts/svg?seed=${variant.id}`;
+          if (onError) onError();
+        }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {selected && (

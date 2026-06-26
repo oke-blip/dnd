@@ -168,14 +168,14 @@ export default function SlotsPage() {
                         <CharacterSummary character={char} />
                       </div>
                       <div className="shrink-0 flex gap-2 pt-3">
-                        <Link href={`/intro?slot=${slot}`} className="flex-1">
+                        <Link href={`/lobbies?slot=${slot}`} className="flex-1">
                           <SoundButton
                             variant="primary"
                             size="md"
                             className="w-full"
                           >
                             <PlayCircle className="h-4 w-4" />
-                            {hasProgress ? "Resume" : "Begin Campaign"}
+                            {hasProgress ? "Resume Campaign" : "Enter Tavern"}
                           </SoundButton>
                         </Link>
                         <SoundButton

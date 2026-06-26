@@ -9078,7 +9078,7 @@ export const COMPENDIUM_SPELLS: readonly SpellDefinition[] = [
     "description": "A Large spectral guardian appears and hovers for the duration in an unoccupied space of your choice that you can see within range. The guardian occupies that space and is indistinct except for a gleaming sword and shield emblazoned with the symbol of your deity.\n\tAny creature hostile to you that moves to a space within 10 feet of the guardian for the first time on a turn must succeed on a Dexterity saving throw. The creature takes 20 radiant damage on a failed save, or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage.\n\nSource: Player's Handbook p. 246"
   },
   {
-    "id": "guardian-of-faith",
+    "id": "guardian-of-faith-prepared",
     "name": "Guardian of Faith*",
     "level": 0,
     "school": "C",
@@ -9410,7 +9410,7 @@ export const COMPENDIUM_SPELLS: readonly SpellDefinition[] = [
     "description": "You bring forth a great feast, including magnificent food and drink. The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don't set in until this hour is over. Up to twelve creatures can partake of the feast.\n\tA creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Wisdom saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours.\n\nSource: Player's Handbook p. 250"
   },
   {
-    "id": "heroes-feast",
+    "id": "heroes-feast-variant",
     "name": "Heroes’ Feast",
     "level": 0,
     "school": "C",
