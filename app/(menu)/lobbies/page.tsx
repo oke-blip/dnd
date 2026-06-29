@@ -55,14 +55,14 @@ export default function LobbiesPage() {
   const [isCreating, setIsCreating] = React.useState(false);
 
   const handleJoin = (lobbyId: string) => {
-    // Navigate to intro/game with the selected character slot and lobby
-    router.push(`/intro?slot=${slot}&lobbyId=${lobbyId}`);
+    // Go to waiting room first — not directly to game
+    router.push(`/lobbies/${lobbyId}?slot=${slot}`);
   };
 
   const handleCreate = () => {
-    // Create lobby and proceed to intro/game with the selected character slot
-    const newLobbyId = `lobby-${Math.floor(Math.random() * 1000)}`;
-    router.push(`/intro?slot=${slot}&lobbyId=${newLobbyId}&host=true`);
+    // Create a new lobby and enter as host into the waiting room
+    const newLobbyId = `lobby-${Date.now()}`;
+    router.push(`/lobbies/${newLobbyId}?slot=${slot}&host=true&name=My+Adventure`);
   };
 
   return (
