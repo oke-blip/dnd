@@ -56,7 +56,10 @@ function LobbyWaitingRoom() {
   const params = useParams();
   const searchParams = useSearchParams();
   const lobbyId = params.id as string;
-  const slot = parseInt(searchParams.get("slot") ?? "1", 10);
+  const slot = Math.min(
+    3,
+    Math.max(1, parseInt(searchParams.get("slot") ?? "1", 10)),
+  ) as 1 | 2 | 3;
   const isHost = searchParams.get("host") === "true";
   const lobbyNameParam = searchParams.get("name") ?? LOBBY_NAMES_BY_ID[lobbyId] ?? "The Adventure Begins";
 

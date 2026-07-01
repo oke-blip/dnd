@@ -46,7 +46,7 @@ const MOCK_LOBBIES = [
   },
 ];
 
-export default function LobbiesPage() {
+function LobbiesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const slot = searchParams.get("slot") || "1"; // Default to slot 1 if not provided
@@ -66,8 +66,7 @@ export default function LobbiesPage() {
   };
 
   return (
-    <React.Suspense fallback={<div className="text-[var(--color-parchment)] p-10 text-center">Entering the Tavern...</div>}>
-      <Screen>
+    <Screen>
         <AmbienceLayer track="tavern" />
         <ScreenHeader>
           <PageHeader
@@ -227,6 +226,13 @@ export default function LobbiesPage() {
           </div>
         </ScreenBody>
       </Screen>
+  );
+}
+
+export default function LobbiesPage() {
+  return (
+    <React.Suspense fallback={<div className="text-[var(--color-parchment)] p-10 text-center">Entering the Tavern...</div>}>
+      <LobbiesPageContent />
     </React.Suspense>
   );
 }
