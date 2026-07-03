@@ -65,21 +65,48 @@ export const StubImageProvider: ImageProvider = {
 export const PollinationsImageProvider: ImageProvider = {
   name: "pollinations",
   async generatePortraits({ prompt, seed, count = 4 }) {
-    // Pollinations generates an image directly from a URL.
-    // To get variations (count=4), we append a random seed or number to the prompt/URL.
-    // The prompt already includes STYLE_LOCK_SUFFIX if wrapped by caller.
-    const baseSeed = seed ? hashString(seed) : Math.floor(Math.random() * 1000000);
-    
+    const baseSeed = seed ? hashString(seed) : Math.floor(Math.random() * 1_000_000);
+
+    /**
+     * Fetch one image from Pollinations with up to `maxRetries` attempts.
+     * We fetch sequentially (one at a time) to avoid triggering 429 rate limits.
+     */
+    async function fetchOne(variantSeed: number, maxRetries = 4): Promise<PortraitResult> {
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?seed=${variantSeed}&width=512&height=512&nologo=true&model=flux`;
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+          // Wait longer between retries
+          if (attempt > 0) await new Promise((r) => setTimeout(r, 2000 * attempt));
+          const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+          if (res.status === 429) {
+            // Rate-limited — wait then retry
+            await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+            continue;
+          }
+          if (!res.ok) continue;
+          // Convert to base64 data URL so the browser doesn't need to re-fetch from Pollinations
+          const buffer = await res.arrayBuffer();
+          const base64 = Buffer.from(buffer).toString("base64");
+          const mime = res.headers.get("content-type") ?? "image/jpeg";
+          return { id: `pollinations-${variantSeed}`, url: `data:${mime};base64,${base64}` };
+        } catch {
+          // Network error or timeout — retry
+        }
+      }
+      // All retries failed — return the URL directly as fallback (browser will try)
+      return { id: `pollinations-${variantSeed}`, url };
+    }
+
+    // Generate all variants SEQUENTIALLY (one at a time) to avoid rate limiting
     const results: PortraitResult[] = [];
     for (let i = 0; i < count; i++) {
-      // Add a variant seed to ensure different images for each portrait
       const variantSeed = baseSeed + i;
-      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?seed=${variantSeed}&width=512&height=512&nologo=true`;
-      results.push({ id: `pollinations-${variantSeed}`, url });
+      // Small delay between requests to be respectful of Pollinations rate limits
+      if (i > 0) await new Promise((r) => setTimeout(r, 1000));
+      const result = await fetchOne(variantSeed);
+      results.push(result);
     }
-    
-    // Simulate a slight delay so the UI shows the loading animation gracefully
-    await new Promise((r) => setTimeout(r, 1200));
+
     return results;
   },
 };
